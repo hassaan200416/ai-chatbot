@@ -35,6 +35,7 @@ The system classifies user intent from natural language input using two ML model
 
 ## Project Structure
 
+```text
 ai-chatbot/
 │
 ├── backend/
@@ -64,6 +65,7 @@ ai-chatbot/
 ├── .env.example # Environment variable template
 ├── requirements.txt
 └── README.md
+```
 
 ---
 
@@ -72,7 +74,7 @@ ai-chatbot/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/ai-chatbot.git
+git clone https://github.com/hassaan200416/ai-chatbot.git
 cd ai-chatbot
 ```
 
