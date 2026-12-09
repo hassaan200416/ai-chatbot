@@ -100,11 +100,7 @@ python -c "import nltk; nltk.download('punkt'); nltk.download('punkt_tab'); nltk
 
 ### 5. Configure environment variables
 
-```bash
-# Create a .env file in the repository root
-```
-
-Edit `.env` and fill in your Supabase URL and key:
+Create a `.env` file in the repository root with the following settings:
 FLASK_ENV=development
 FLASK_SECRET_KEY=your-secret-key-here
 SUPABASE_URL=https://your-project.supabase.co
@@ -132,7 +128,7 @@ ALTER TABLE chat_history ENABLE ROW LEVEL SECURITY;
 -- Configure restricted backend access before using this table.
 ```
 
-The session-based API and permissive CORS are intended for a classroom prototype, not public multi-user deployment without authentication and access-control hardening.
+The API uses browser session identifiers to group chat history. Local development uses Flask-CORS.
 
 ### 7. Download the dataset
 
@@ -164,7 +160,7 @@ Open `frontend/index.html` in your browser.
 
 ## Model Evaluation
 
-Run `python ml/evaluate.py` after training all three models to calculate accuracy, weighted precision, recall and F1 on the reconstructed held-out split. Confusion matrix images are included in `ml/`. Historical numerical results should be reproduced before being quoted as current results.
+Run `python ml/evaluate.py` after training all three models to calculate accuracy, weighted precision, recall and F1 on the reconstructed held-out split. Confusion matrix images are included in `ml/`.
 
 ---
 
@@ -201,7 +197,7 @@ Response: { "status": "ok", "model": "ann", "env": "development" }
 pytest tests/ -v
 ```
 
-Test counts and pass status should be obtained from the current pytest run.
+The suite covers preprocessing and API routes.
 
 ---
 
