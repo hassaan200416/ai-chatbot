@@ -2,20 +2,20 @@
 
 A full-stack AI-powered customer support chatbot built as a semester project for the **Artificial Intelligence course at Bahria University (Spring 2026)**.
 
-The system classifies user intent from natural language input using two ML models — Naive Bayes and an Artificial Neural Network — and returns context-appropriate responses in real time.
+The system classifies user intent from natural language input using three ML models (Naive Bayes, K-nearest neighbors, and an artificial neural network) and returns context-appropriate responses in real time.
 
 ---
 
 ## Features
 
-- Dual ML models: Multinomial Naive Bayes and Keras MLP (ANN)
+- Three ML models: Multinomial Naive Bayes, K-nearest neighbors (KNN), and Keras MLP (ANN)
 - 27 customer support intent classes from the Bitext dataset
 - Real-time intent classification with confidence scores
 - Full NLP preprocessing pipeline (NLTK tokenisation, stopword removal, lemmatisation)
-- TF-IDF + Word-level feature extraction
+- TF-IDF feature extraction
 - Persistent chat history via Supabase (PostgreSQL)
 - Clean chat UI with model switcher, session stats, and intent badges
-- 38 automated tests (unit + integration)
+- Unit and API integration test suites
 
 ---
 
@@ -26,7 +26,7 @@ The system classifies user intent from natural language input using two ML model
 | Language  | Python 3.11                                    |
 | NLP       | NLTK                                           |
 | Features  | Scikit-learn TF-IDF                            |
-| ML Models | Scikit-learn Naive Bayes, Keras/TensorFlow ANN |
+| ML Models | Scikit-learn Naive Bayes and KNN, Keras/TensorFlow ANN |
 | Backend   | Flask, Flask-CORS                              |
 | Database  | Supabase (PostgreSQL)                          |
 | Frontend  | HTML5, CSS3, Vanilla JavaScript                |
@@ -50,6 +50,7 @@ ai-chatbot/
 ├── ml/
 │ ├── data/ # Dataset CSV (gitignored)
 │ ├── train_nb.py # Train Naive Bayes
+│ ├── train_knn.py # Train KNN
 │ ├── train_ann.py # Train ANN
 │ └── evaluate.py # Full evaluation report
 │
@@ -62,7 +63,6 @@ ai-chatbot/
 │ ├── test_app.py # Route integration tests
 │ └── test_preprocessor.py # Preprocessing unit tests
 │
-├── .env.example # Environment variable template
 ├── requirements.txt
 └── README.md
 ```
@@ -101,7 +101,7 @@ python -c "import nltk; nltk.download('punkt'); nltk.download('punkt_tab'); nltk
 ### 5. Configure environment variables
 
 ```bash
-cp .env.example .env
+# Create a .env file in the repository root
 ```
 
 Edit `.env` and fill in your Supabase URL and key:
@@ -129,8 +129,10 @@ CREATE TABLE chat_history (
 
 CREATE INDEX idx_session_id ON chat_history(session_id);
 ALTER TABLE chat_history ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Allow backend access" ON chat_history FOR ALL USING (true);
+-- Configure restricted backend access before using this table.
 ```
+
+The session-based API and permissive CORS are intended for a classroom prototype, not public multi-user deployment without authentication and access-control hardening.
 
 ### 7. Download the dataset
 
@@ -143,6 +145,7 @@ Place the CSV file at `ml/data/bitext_dataset.csv`.
 
 ```bash
 python ml/train_nb.py
+python ml/train_knn.py
 python ml/train_ann.py
 ```
 
@@ -159,14 +162,9 @@ Open `frontend/index.html` in your browser.
 
 ---
 
-## Model Performance (Test Set — 3,231 samples)
+## Model Evaluation
 
-| Metric    | Naive Bayes | ANN (MLP) |
-| --------- | ----------- | --------- |
-| Accuracy  | 98.58%      | 98.45%    |
-| Precision | 98.59%      | 98.47%    |
-| Recall    | 98.58%      | 98.45%    |
-| F1-Score  | 98.56%      | 98.44%    |
+Run `python ml/evaluate.py` after training all three models to calculate accuracy, weighted precision, recall and F1 on the reconstructed held-out split. Confusion matrix images are included in `ml/`. Historical numerical results should be reproduced before being quoted as current results.
 
 ---
 
@@ -185,6 +183,10 @@ Response: { "response": "...", "intent": "cancel_order", "confidence": 0.99, "mo
 Response: { "session_id": "uuid", "history": [ { "user_message": "...", "bot_response": "..." } ] }
 ```
 
+### `GET /api/search`
+
+Search past messages for a session. See [route implementation](backend/app.py) for parameters.
+
 ### `GET /api/health`
 
 ```json
@@ -199,7 +201,7 @@ Response: { "status": "ok", "model": "ann", "env": "development" }
 pytest tests/ -v
 ```
 
-38 tests — 18 unit tests (preprocessor) + 20 integration tests (API routes).
+Test counts and pass status should be obtained from the current pytest run.
 
 ---
 
